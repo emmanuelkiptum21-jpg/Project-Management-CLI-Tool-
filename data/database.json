@@ -1,0 +1,28 @@
+
+{
+    "users": [
+        {
+            "id": "U001",
+            "name": "Emmanuel",
+            "email": "emmanuel@example.com"
+        }
+    ],
+    "projects": [
+        {
+            "id": "P001",
+            "user_id": "U001",
+            "title": "Kipearth Website",
+            "description": "Build an online grocery platform",
+            "due_date": "2027-01-30"
+        }
+    ],
+    "tasks": [
+        {
+            "id": "T001",
+            "project_id": "P001",
+            "title": "Build homepage",
+            "status": "pending",
+            "assigned_to": "U001"
+        }
+    ]
+}
