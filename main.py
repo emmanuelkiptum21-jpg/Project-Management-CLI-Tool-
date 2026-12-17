@@ -7,65 +7,60 @@ from rich.table import Table
 from models.user import User
 from models.project import Project
 from models.task import Task
-
 from utils.storage import load_all_objects, save_all_objects
 
 
 console = Console()
 
 
-# -------------------------------
-# Helper functions
-# -------------------------------
+# =====================================
+# HELPER FUNCTIONS
+# =====================================
 
 def find_user(identifier):
-    """Find a user using their ID or name."""
+    """Find a user by ID or name."""
     for user in User.get_all():
         if (
             user.id.lower() == identifier.lower()
             or user.name.lower() == identifier.lower()
         ):
             return user
-
     return None
 
 
 def find_project(identifier):
-    """Find a project using its ID or title."""
+    """Find a project by ID or title."""
     for project in Project.get_all():
         if (
             project.id.lower() == identifier.lower()
             or project.title.lower() == identifier.lower()
         ):
             return project
-
     return None
 
 
 def find_task(identifier):
-    """Find a task using its ID or title."""
+    """Find a task by ID or title."""
     for task in Task.get_all():
         if (
             task.id.lower() == identifier.lower()
             or task.title.lower() == identifier.lower()
         ):
             return task
-
     return None
 
 
-# -------------------------------
-# Display functions
-# -------------------------------
+# =====================================
+# DISPLAY FUNCTIONS
+# =====================================
 
 def show_users(users):
-    """Display users in a terminal table."""
+    """Display registered users."""
     if not users:
         console.print("[yellow]No users found.[/yellow]")
         return
 
     table = Table(title="Registered Users")
-
     table.add_column("ID", style="cyan")
     table.add_column("Name")
     table.add_column("Email")
@@ -77,13 +72,12 @@ def show_users(users):
 
 
 def show_projects(projects):
-    """Display projects in a terminal table."""
+    """Display registered projects."""
     if not projects:
         console.print("[yellow]No projects found.[/yellow]")
         return
 
     table = Table(title="Projects")
-
     table.add_column("ID", style="cyan")
     table.add_column("Title")
     table.add_column("Owner")
@@ -101,13 +95,12 @@ def show_projects(projects):
 
 
 def show_tasks(tasks):
-    """Display tasks in a terminal table."""
+    """Display registered tasks."""
     if not tasks:
         console.print("[yellow]No tasks found.[/yellow]")
         return
 
     table = Table(title="Project Tasks")
-
     table.add_column("ID", style="cyan")
     table.add_column("Title")
     table.add_column("Project")
@@ -126,9 +119,9 @@ def show_tasks(tasks):
     console.print(table)
 
 
-# -------------------------------
-# CLI argument configuration
-# -------------------------------
+# =====================================
+# CLI ARGUMENT CONFIGURATION
+# =====================================
 
 def build_parser():
     """Create the command-line argument parser."""
@@ -137,9 +130,10 @@ def build_parser():
         description="Python Project Management CLI Tool"
     )
 
+    # FIX: A command is optional so the help menu can be displayed.
     subparsers = parser.add_subparsers(
         dest="command",
-        required=True
+        required=False
     )
 
     # Add user
@@ -210,9 +204,9 @@ def build_parser():
     return parser
 
 
-# -------------------------------
-# Main application logic
-# -------------------------------
+# =====================================
+# MAIN APPLICATION
+# =====================================
 
 def main():
     """Run the project management CLI."""
@@ -220,26 +214,35 @@ def main():
     parser = build_parser()
     args = parser.parse_args()
 
-    # Restore previously saved objects
+    # Display help when no command is provided
+    if args.command is None:
+        parser.print_help()
+        return 0
+
     try:
+        # Load previously saved objects
         load_all_objects()
 
-        # Add user
+        # ---------------------------------
+        # USER COMMANDS
+        # ---------------------------------
+
         if args.command == "add-user":
             user = User.create(args.name, args.email)
             save_all_objects()
             console.print(f"[green]User created:[/green] {user}")
 
-        # List users
         elif args.command == "list-users":
             show_users(User.get_all())
 
-        # Update user
         elif args.command == "update-user":
             user = find_user(args.user)
 
             if user is None:
                 raise ValueError("User not found.")
+
+            if not args.name and not args.email:
+                raise ValueError("Provide a name or email to update.")
 
             if args.name:
                 user.name = args.name
@@ -247,13 +250,13 @@ def main():
             if args.email:
                 user.email = args.email
 
-            if not args.name and not args.email:
-                raise ValueError("Provide a name or email to update.")
-
             save_all_objects()
             console.print("[green]User updated successfully![/green]")
 
-        # Add project
+        # ---------------------------------
+        # PROJECT COMMANDS
+        # ---------------------------------
+
         elif args.command == "add-project":
             user = find_user(args.user)
 
@@ -270,7 +273,6 @@ def main():
             save_all_objects()
             console.print(f"[green]Project created:[/green] {project}")
 
-        # List projects
         elif args.command == "list-projects":
             if args.user:
                 user = find_user(args.user)
@@ -282,7 +284,6 @@ def main():
             else:
                 show_projects(Project.get_all())
 
-        # Search projects
         elif args.command == "search-projects":
             user = find_user(args.user)
 
@@ -291,12 +292,18 @@ def main():
 
             show_projects(user.list_projects())
 
-        # Update project
         elif args.command == "update-project":
             project = find_project(args.project)
 
             if project is None:
                 raise ValueError("Project not found.")
+
+            if (
+                args.title is None
+                and args.description is None
+                and args.due_date is None
+            ):
+                raise ValueError("Provide a project field to update.")
 
             if args.title is not None:
                 project.title = args.title
@@ -307,17 +314,13 @@ def main():
             if args.due_date is not None:
                 project.due_date = args.due_date
 
-            if (
-                args.title is None
-                and args.description is None
-                and args.due_date is None
-            ):
-                raise ValueError("Provide a project field to update.")
-
             save_all_objects()
             console.print("[green]Project updated successfully![/green]")
 
-        # Add task
+        # ---------------------------------
+        # TASK COMMANDS
+        # ---------------------------------
+
         elif args.command == "add-task":
             project = find_project(args.project)
 
@@ -341,7 +344,6 @@ def main():
             save_all_objects()
             console.print(f"[green]Task created:[/green] {task}")
 
-        # List tasks
         elif args.command == "list-tasks":
             if args.project:
                 project = find_project(args.project)
@@ -353,7 +355,6 @@ def main():
             else:
                 show_tasks(Task.get_all())
 
-        # Complete task
         elif args.command == "complete-task":
             task = find_task(args.task)
 
@@ -365,7 +366,6 @@ def main():
 
             console.print("[green]Task completed successfully![/green]")
 
-        # Assign task
         elif args.command == "assign-task":
             task = find_task(args.task)
             user = find_user(args.user)
@@ -381,7 +381,6 @@ def main():
 
             console.print("[green]Task assigned successfully![/green]")
 
-        # Add contributor
         elif args.command == "add-contributor":
             task = find_task(args.task)
             user = find_user(args.user)
@@ -397,7 +396,6 @@ def main():
 
             console.print("[green]Contributor added successfully![/green]")
 
-        # Update task
         elif args.command == "update-task":
             task = find_task(args.task)
 
