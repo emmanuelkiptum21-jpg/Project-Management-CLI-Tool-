@@ -41,12 +41,13 @@ class User(Person):
         """Return all registered users."""
         return cls.users.copy()
 
+    def to_dict(self):
+        """Convert a User object into a dictionary."""
+        return {
+            "id": self.id,
+            "name": self.name,
+            "email": self.email
+        }
+
     def __str__(self):
         return f"{self.id}: {self.name} - {self.email}"
-def to_dict(self):
-    """Convert a User object into a dictionary."""
-    return {
-        "id": self.id,
-        "name": self.name,
-        "email": self.email
-    }

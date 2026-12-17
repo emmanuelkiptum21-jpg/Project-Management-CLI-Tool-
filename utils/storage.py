@@ -67,3 +67,111 @@ def save_all_objects():
     save_data(data)
 
     return data
+
+def load_all_objects():
+    """Recreate User, Project and Task objects from the JSON database."""
+
+    # Load the saved information
+    data = load_data()
+
+    # Clear existing objects to prevent duplicates
+    User.users = []
+    User.id_counter = 1
+
+    Project.projects = []
+    Project.id_counter = 1
+
+    Task.tasks = []
+    Task.id_counter = 1
+
+    # Store users using their IDs for easy lookup
+    users_by_id = {}
+
+    # Recreate users
+    for user_data in data["users"]:
+        user = User(
+            user_data["name"],
+            user_data["email"]
+        )
+
+        user.id = user_data["id"]
+        users_by_id[user.id] = user
+
+    # Store projects using their IDs
+    projects_by_id = {}
+
+    # Recreate projects and connect them to their owners
+    for project_data in data["projects"]:
+        owner = users_by_id.get(project_data["user_id"])
+
+        if owner is None:
+            raise ValueError(
+                f"Project owner not found: {project_data['user_id']}"
+            )
+
+        project = Project(
+            project_data["title"],
+            project_data["description"],
+            project_data["due_date"],
+            owner
+        )
+
+        project.id = project_data["id"]
+        projects_by_id[project.id] = project
+
+    # Recreate tasks and connect them to projects and users
+    for task_data in data["tasks"]:
+        project = projects_by_id.get(task_data["project_id"])
+
+        if project is None:
+            raise ValueError(
+                f"Project not found: {task_data['project_id']}"
+            )
+
+        assigned_to = users_by_id.get(task_data.get("assigned_to"))
+
+        if task_data.get("assigned_to") and assigned_to is None:
+            raise ValueError(
+                f"Assigned user not found: {task_data['assigned_to']}"
+            )
+
+        task = Task(
+            task_data["title"],
+            project,
+            assigned_to
+        )
+
+        task.id = task_data["id"]
+        task.status = task_data.get("status", "pending")
+
+        # Restore additional contributors
+        task.contributors = []
+
+        for user_id in task_data.get("contributors", []):
+            contributor = users_by_id.get(user_id)
+
+            if contributor is not None:
+                task.add_contributor(contributor)
+
+    # Restore the next available IDs
+    def next_id(records, prefix):
+        numbers = []
+
+        for record in records:
+            identifier = record["id"]
+            if identifier.startswith(prefix):
+                numbers.append(int(identifier[len(prefix):]))
+
+        return max(numbers, default=0) + 1
+
+    User.id_counter = next_id(data["users"], "U")
+    Project.id_counter = next_id(data["projects"], "P")
+    Task.id_counter = next_id(data["tasks"], "T")
+
+    print("Database objects loaded successfully!")
+
+    return (
+        User.get_all(),
+        Project.get_all(),
+        Task.get_all()
+    )

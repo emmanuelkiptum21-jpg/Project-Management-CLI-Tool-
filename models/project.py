@@ -77,12 +77,13 @@ class Project:
             f"Owner: {self.user_id} | "
             f"Due: {self.due_date}"
         )
-def to_dict(self):
-    """Convert a Project object into a dictionary."""
-    return {
-        "id": self.id,
-        "user_id": self.user_id,
-        "title": self.title,
-        "description": self.description,
-        "due_date": self.due_date
-    }
+
+    def to_dict(self):
+        """Convert a Project object into a dictionary."""
+        return {
+            "id": self.id,
+            "user_id": self.user_id,
+            "title": self.title,
+            "description": self.description,
+            "due_date": self.due_date
+        }

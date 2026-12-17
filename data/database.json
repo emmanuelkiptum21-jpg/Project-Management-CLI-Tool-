@@ -21,7 +21,10 @@
             "project_id": "P001",
             "title": "Build homepage",
             "status": "pending",
-            "assigned_to": "U001"
+            "assigned_to": "U001",
+            "contributors": [
+                "U001"
+            ]
         }
     ]
 }

@@ -67,13 +67,14 @@ class Task:
             f"Status: {self.status} | "
             f"Project: {self.project_id}"
         )
-def to_dict(self):
-    """Convert a Task object into a dictionary."""
-    return {
-        "id": self.id,
-        "project_id": self.project_id,
-        "title": self.title,
-        "status": self.status,
-        "assigned_to": self.assigned_to,
-        "contributors": self.contributors
-    }
+
+    def to_dict(self):
+        """Convert a Task object into a dictionary."""
+        return {
+            "id": self.id,
+            "project_id": self.project_id,
+            "title": self.title,
+            "status": self.status,
+            "assigned_to": self.assigned_to,
+            "contributors": self.contributors
+        }
