@@ -4,6 +4,11 @@
             "id": "U001",
             "name": "Emmanuel",
             "email": "emmanuel@example.com"
+        },
+        {
+            "id": "U002",
+            "name": "Alex",
+            "email": "alex@example.com"
         }
     ],
     "projects": [
@@ -13,6 +18,13 @@
             "title": "Kipearth Website",
             "description": "Build an online grocery platform",
             "due_date": "2027-01-30"
+        },
+        {
+            "id": "P002",
+            "user_id": "U002",
+            "title": "CLI Tool",
+            "description": "Build a command line application",
+            "due_date": null
         }
     ],
     "tasks": [
@@ -20,7 +32,7 @@
             "id": "T001",
             "project_id": "P001",
             "title": "Build homepage",
-            "status": "pending",
+            "status": "completed",
             "assigned_to": "U001",
             "contributors": [
                 "U001"
