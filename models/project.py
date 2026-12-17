@@ -44,13 +44,19 @@ class Project:
     @property
     def due_date(self):
         return self._due_date
-
     @due_date.setter
     def due_date(self, value):
+        if value is None or value == "":
+            self._due_date = None
+            return
+
         try:
             datetime.strptime(value, "%Y-%m-%d")
         except (ValueError, TypeError):
-            raise ValueError("Due date must follow YYYY-MM-DD format")
+            raise ValueError(
+                "Due date must follow YYYY-MM-DD format"
+            )
+
         self._due_date = value
 
     def add_task(self, task):

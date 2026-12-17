@@ -37,6 +37,17 @@
             "contributors": [
                 "U001"
             ]
+        },
+        {
+            "id": "T002",
+            "project_id": "P002",
+            "title": "Implement add-task",
+            "status": "pending",
+            "assigned_to": "U002",
+            "contributors": [
+                "U002",
+                "U001"
+            ]
         }
     ]
 }
